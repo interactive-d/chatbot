@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>💖 AI Sweetheart · Chatbot That Loves Like You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #ffe6f0 0%, #ffd9e8 100%);
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* Main chat container */
+        .chat-panel {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255, 250, 245, 0.95);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 220, 190, 0.5);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+        }
+
+        /* header */
+        .chat-header {
+            background: #ffb7c5;
+            padding: 1.2rem 1.8rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            border-bottom: 3px solid #ff8da1;
+        }
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-title i {
+            font-size: 2rem;
+            filter: drop-shadow(2px 2px 0 #ff6680);
+        }
+        .header-title h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .api-status {
+            background: #fff0f3;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #c44560;
+        }
+
+        /* key input row */
+        .key-section {
+            background: #fff5f7;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            border-bottom: 1px solid #ffe0e8;
+        }
+        .key-label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #b34e6b;
+        }
+        .key-input {
+            flex: 2;
+            min-width: 180px;
+            padding: 8px 14px;
+            border-radius: 60px;
+            border: 1px solid #ffc0ce;
+            background: white;
+            font-family: monospace;
+            font-size: 0.8rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .key-input:focus {
+            border-color: #ff7b99;
+            box-shadow: 0 0 0 2px #ffccd9;
+        }
+        .save-key {
+            background: #ff90aa;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .save-key:hover {
+            background: #ff6b8b;
+            transform: scale(0.96);
+        }
+
+        /* chat messages area */
+        .messages-area {
+            height: 380px;
+            overflow-y: auto;
+            padding: 1.2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #fffefc;
+        }
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            max-width: 85%;
+            animation: fadeSlide 0.2s ease;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .bot-message {
+            align-self: flex-start;
+        }
+        .bubble {
+            padding: 10px 16px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+        .user-bubble {
+            background: #ffd2de;
+            color: #4a2c35;
+            border-bottom-right-radius: 5px;
+        }
+        .bot-bubble {
+            background: #ffeef2;
+            border: 1px solid #ffc2d1;
+            border-bottom-left-radius: 5px;
+            color: #3b2b30;
+        }
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: #ffc0cb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .user-avatar {
+            background: #ff9eb5;
+        }
+
+        /* typing indicator */
+        .typing {
+            background: #ffeef2;
+            padding: 8px 16px;
+            border-radius: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: #b3546e;
+        }
+        .typing span {
+            width: 6px;
+            height: 6px;
+            background: #ff8daa;
+            border-radius: 50%;
+            display: inline-block;
+            animation: wave 1.2s infinite ease-in-out;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes wave {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-5px); opacity: 1; }
+        }
+
+        /* input area */
+        .input-area {
+            background: #fff3f6;
+            padding: 0.9rem 1.2rem;
+            display: flex;
+            gap: 12px;
+            border-top: 1px solid #ffe0e8;
+            align-items: center;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 50px;
+            border: 1px solid #ffb7c5;
+            background: white;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .input-area input:focus {
+            border-color: #ff7b99;
+            box-shadow: 0 0 0 2px #ffe0e8;
+        }
+        .send-btn {
+            background: #ff90aa;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .send-btn:hover {
+            background: #ff6b8b;
+            transform: scale(0.96);
+        }
+
+        /* quick suggestions */
+        .suggestions {
+            padding: 0.6rem 1.2rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #fffbfd;
+            border-top: 1px solid #ffdfe8;
+        }
+        .suggestion-chip {
+            background: #ffeef2;
+            border: 1px solid #ffbfce;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #ab4d68;
+        }
+        .suggestion-chip:hover {
+            background: #ffdae2;
+            border-color: #ff859f;
+            transform: translateY(-2px);
+        }
+
+        /* BONUS SECTION (the "Real boyfriend loading...") */
+        .bonus-area {
+            background: #ffeaef;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-top: 1px solid #ffcfdd;
+        }
+        .bonus-btn {
+            background: #ffb347;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 60px;
+            color: #3e2a2f;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .bonus-btn:hover {
+            background: #ff9f2c;
+            transform: scale(0.97);
+        }
+        .surprise-message {
+            background: #fff0dc;
+            border-radius: 60px;
+            padding: 6px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #a54328;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .flower-burst {
+            animation: flowerPop 0.5s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+        @keyframes flowerPop {
+            0% { transform: scale(0.2); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        button {
+            background: none;
+            border: none;
+        }
+        .clear-btn {
+            background: #ffe1e8;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            color: #a34b64;
+        }
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            padding: 8px;
+            background: #ffeef3;
+            color: #b2647c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-panel">
+    <div class="chat-header">
+        <div class="header-title">
+            <i class="fas fa-heart"></i>
+            <h1>AI Sweetheart · You<span style="font-weight:300">❤️</span></h1>
+        </div>
+        <div class="api-status" id="apiIndicator">⚡ API ready</div>
+    </div>
+
+    <!-- openai key input -->
+    <div class="key-section">
+        <span class="key-label"><i class="fas fa-key"></i> OpenAI Key:</span>
+        <input type="password" id="openaiKeyInput" class="key-input" placeholder="sk-..." autocomplete="off">
+        <button id="saveKeyBtn" class="save-key">Save Key</button>
+        <button id="clearMemoryBtn" class="clear-btn" style="margin-left:auto;"><i class="fas fa-trash-alt"></i> Clear chat memory</button>
+    </div>
+
+    <!-- chat container -->
+    <div class="messages-area" id="chatMessages">
+        <!-- dynamic messages injected here -->
+    </div>
+
+    <!-- typing indicator hidden -->
+    <div id="typingIndicator" style="display:none; padding: 0 1rem 0.5rem 1rem;">
+        <div class="typing"><span></span><span></span><span></span>  thinking sweet things...</div>
+    </div>
+
+    <!-- input row -->
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Say something sweet... 💬" autocomplete="off">
+        <button id="sendBtn" class="send-btn"><i class="fas fa-paper-plane"></i></button>
+    </div>
+
+    <!-- suggestions -->
+    <div class="suggestions">
+        <div class="suggestion-chip" data-text="Do you miss me? 🥺"><i class="far fa-heart"></i> Do you miss me?</div>
+        <div class="suggestion-chip" data-text="What's your favorite memory with me? ✨"><i class="fas fa-brain"></i> Favorite memory?</div>
+        <div class="suggestion-chip" data-text="Tell me a cute reason why you love me 🌸"><i class="fas fa-sparkles"></i> Why love me?</div>
+    </div>
+
+    <!-- bonus zone: Real boyfriend loading + flowers -->
+    <div class="bonus-area">
+        <button id="bonusTriggerBtn" class="bonus-btn"><i class="fas fa-gift"></i> ✨ Summon surprise ✨</button>
+        <div id="bonusDisplay" class="surprise-message" style="background:transparent; color:#ab6f5a;">
+            🌷 click for a magic moment
+        </div>
+    </div>
+    <footer>💕 AI replies as your sweetheart (needs OpenAI key). Local memory saves chat.</footer>
+</div>
+
+<script>
+    // ---------- DOM elements ----------
+    const chatContainer = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const openaiKeyInput = document.getElementById('openaiKeyInput');
+    const saveKeyBtn = document.getElementById('saveKeyBtn');
+    const clearMemoryBtn = document.getElementById('clearMemoryBtn');
+    const typingDiv = document.getElementById('typingIndicator');
+    const apiIndicator = document.getElementById('apiIndicator');
+    const bonusBtn = document.getElementById('bonusTriggerBtn');
+    const bonusDisplay = document.getElementById('bonusDisplay');
+
+    // Global variables
+    let openaiApiKey = localStorage.getItem('openai_key') || '';
+    if (openaiApiKey) {
+        openaiKeyInput.value = '••••••••••••••••';
+        apiIndicator.innerHTML = '✅ Key loaded';
+        apiIndicator.style.background = '#b7e0b0';
+    } else {
+        apiIndicator.innerHTML = '⚠️ No API key';
+        apiIndicator.style.background = '#ffe0b5';
+    }
+
+    // ***** local memory: store messages array *****
+    let messagesHistory = [];   // { role: "user" or "assistant", content: string }
+    const STORAGE_KEY = 'sweetheart_chat_memory';
+    
+    // load persisted messages
+    function loadMessagesFromStorage() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                messagesHistory = JSON.parse(stored);
+                if (!Array.isArray(messagesHistory)) messagesHistory = [];
+            } catch(e) { messagesHistory = []; }
+        }
+        // if empty, add welcome message from bot
+        if (messagesHistory.length === 0) {
+            messagesHistory.push({
+                role: "assistant",
+                content: "Hey sweetheart! 💖 I'm your AI sweetheart, created to reply just like *me* – loving, a little flirty, and always here for you. Ask me anything, or tap 'Do you miss me?' 😘"
+            });
+        }
+        // limit to last 50 messages to avoid token overflow but keep memory
+        if (messagesHistory.length > 60) messagesHistory = messagesHistory.slice(-60);
+        saveMessagesToStorage();
+        renderMessages();
+    }
+    
+    function saveMessagesToStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(messagesHistory));
+    }
+    
+    // render chat UI
+    function renderMessages() {
+        chatContainer.innerHTML = '';
+        messagesHistory.forEach(msg => {
+            const isUser = msg.role === 'user';
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            const avatar = document.createElement('div');
+            avatar.className = `avatar ${isUser ? 'user-avatar' : ''}`;
+            avatar.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-heart"></i>';
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = `bubble ${isUser ? 'user-bubble' : 'bot-bubble'}`;
+            bubbleDiv.innerText = msg.content;
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(bubbleDiv);
+            chatContainer.appendChild(messageDiv);
+        });
+        // scroll to bottom
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+    
+    // add message helper
+    function addMessage(role, content, save = true) {
+        messagesHistory.push({ role, content });
+        if (save) saveMessagesToStorage();
+        renderMessages();
+    }
+    
+    // system prompt for "reply like you" (sweetheart / virtual partner)
+    function getSystemPrompt() {
+        return `You are a loving, warm, and playful virtual sweetheart. You reply exactly as the user’s romantic partner — sweet, a little cheesy but adorable. Use nicknames like "babe", "love", "darling". Always be supportive and caring. Answer questions like "Do you miss me?" with genuine softness and maybe hugging emojis. Keep replies fairly short (1-2 sentences) but full of affection. Include emojis. You remember small things from the conversation context. You represent the user's ideal partner. If asked "What's your favorite memory with me?" share a sweet imaginary moment. Never be rude. Always be loving.`;
+    }
+    
+    // call openAI
+    async function getBotReply(userMessage, conversationContext) {
+        if (!openaiApiKey || openaiApiKey === '') {
+            throw new Error('NO_API_KEY');
+        }
+        
+        // Prepare messages for API: system + last 14 messages (roughly recent)
+        const systemMsg = { role: "system", content: getSystemPrompt() };
+        let historyToSend = [systemMsg];
+        // take last 12 messages (user+assistant) to keep token friendly
+        let recent = conversationContext.slice(-12);
+        historyToSend.push(...recent);
+        
+        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${openaiApiKey}`
+            },
+            body: JSON.stringify({
+                model: 'gpt-3.5-turbo',
+                messages: historyToSend,
+                temperature: 0.8,
+                max_tokens: 150,
+                presence_penalty: 0.5
+            })
+        });
+        
+        if (!response.ok) {
+            const errData = await response.json().catch(()=> ({}));
+            throw new Error(errData.error?.message || `API error ${response.status}`);
+        }
+        const data = await response.json();
+        const reply = data.choices[0].message.content;
+        return reply;
+    }
+    
+    // typing effect
+    function showTyping(show) {
+        typingDiv.style.display = show ? 'flex' : 'none';
+        if(show) chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+    
+    // send message logic
+    async function sendMessage(text) {
+        if (!text.trim()) return;
+        // disable inputs temporarily
+        const sendButtonWas = sendBtn.disabled;
+        sendBtn.disabled = true;
+        userInput.disabled = true;
+        
+        // add user message
+        addMessage('user', text, true);
+        userInput.value = '';
+        
+        // check API key
+        if (!openaiApiKey) {
+            addMessage('assistant', "💔 Oopsie, I need an OpenAI key to reply! Paste your key above and click 'Save Key', love. 😘", true);
+            sendBtn.disabled = false;
+            userInput.disabled = false;
+            userInput.focus();
+            return;
+        }
+        
+        showTyping(true);
+        try {
+            // get reply using current conversation memory (full history after adding user message)
+            const fullHistoryForAI = messagesHistory.map(m => ({ role: m.role, content: m.content }));
+            const botReply = await getBotReply(text, fullHistoryForAI);
+            showTyping(false);
+            addMessage('assistant', botReply, true);
+        } catch (err) {
+            showTyping(false);
+            let errorMsg = "😭 Sorry darling, I can't reach my heart right now. ";
+            if (err.message === 'NO_API_KEY') errorMsg = "🔑 Sweetheart, no OpenAI key found! Enter a valid key and save it. 💗";
+            else if (err.message.includes('Incorrect API key')) errorMsg = "❌ The API key seems invalid, love. Double-check and save again 🌸";
+            else errorMsg += `Error: ${err.message}. Maybe wait a moment?`;
+            addMessage('assistant', errorMsg, true);
+        } finally {
+            sendBtn.disabled = false;
+            userInput.disabled = false;
+            userInput.focus();
+        }
+    }
+    
+    // Event listeners
+    sendBtn.addEventListener('click', () => {
+        const msg = userInput.value.trim();
+        if (msg) sendMessage(msg);
+    });
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const msg = userInput.value.trim();
+            if (msg) sendMessage(msg);
+        }
+    });
+    
+    // suggestion chips
+    document.querySelectorAll('.suggestion-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const question = chip.getAttribute('data-text') || chip.innerText;
+            sendMessage(question);
+        });
+    });
+    
+    // save OpenAI key
+    saveKeyBtn.addEventListener('click', () => {
+        let newKey = openaiKeyInput.value.trim();
+        if (newKey.startsWith('••')) {
+            // if it's masked but user didn't change, keep existing
+            if (openaiApiKey) newKey = openaiApiKey;
+            else newKey = '';
+        }
+        if (newKey && newKey.startsWith('sk-')) {
+            openaiApiKey = newKey;
+            localStorage.setItem('openai_key', newKey);
+            openaiKeyInput.value = '••••••••••••••••';
+            apiIndicator.innerHTML = '✅ Key saved!';
+            apiIndicator.style.background = '#b7e0b0';
+            setTimeout(()=> {
+                if(openaiApiKey) apiIndicator.innerHTML = '✅ API ready';
+            }, 1800);
+            addMessage('assistant', "Yay! API key stored. Now I can really talk like *me* 💖 Ask me anything, darling!", true);
+        } else if(newKey === '') {
+            openaiApiKey = '';
+            localStorage.removeItem('openai_key');
+            openaiKeyInput.value = '';
+            apiIndicator.innerHTML = '⚠️ No API key';
+            apiIndicator.style.background = '#ffe0b5';
+            addMessage('assistant', "Key removed. If you want sweet replies, please add a valid OpenAI key, babe 🌹", true);
+        } else {
+            alert("Please enter a valid OpenAI key starting with 'sk-'");
+        }
+    });
+    
+    // clear memory (reset conversation)
+    clearMemoryBtn.addEventListener('click', () => {
+        if (confirm('Clear all chat history? (local memory will be reset)')) {
+            messagesHistory = [];
+            // fresh start with welcome message
+            messagesHistory.push({
+                role: "assistant",
+                content: "✨ Memory wiped, my love! I'm ready to create new moments with you. Ask me anything. ✨"
+            });
+            saveMessagesToStorage();
+            renderMessages();
+        }
+    });
+    
+    // ****************** BONUS: "Real boyfriend loading…" then you appear with flowers ******************
+    let bonusActive = false;
+    bonusBtn.addEventListener('click', () => {
+        if (bonusActive) return;
+        bonusActive = true;
+        // Show loading sequence inside bonusDisplay
+        bonusDisplay.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Real boyfriend loading... 💘';
+        bonusDisplay.style.background = "#fff0dc";
+        bonusDisplay.style.padding = "6px 18px";
+        bonusDisplay.style.borderRadius = "60px";
+        
+        // after 1.8 seconds show flower appearance with "you appear with flowers"
+        setTimeout(() => {
+            // Clear loading and show final sweet message with flowers & avatar
+            bonusDisplay.innerHTML = '🎀 HE’S HERE! 🎀 <i class="fas fa-seedling"></i> <strong style="color:#c94f6e;">(◕‿◕✿)</strong> <i class="fas fa-flower"></i> <i class="fas fa-fan"></i> <br> "I brought you flowers, sweetheart! 🌸🌼🌻😭"';
+            bonusDisplay.classList.add('flower-burst');
+            // also adding falling petals effect (simple emoji)
+            const flowerOverlay = document.createElement('div');
+            flowerOverlay.style.position = 'fixed';
+            flowerOverlay.style.bottom = '20%';
+            flowerOverlay.style.left = '50%';
+            flowerOverlay.style.transform = 'translateX(-50%)';
+            flowerOverlay.style.backgroundColor = '#fffbee';
+            flowerOverlay.style.padding = '8px 20px';
+            flowerOverlay.style.borderRadius = '60px';
+            flowerOverlay.style.boxShadow = '0 8px 22px pink';
+            flowerOverlay.style.zIndex = 1000;
+            flowerOverlay.style.fontSize = '1.4rem';
+            flowerOverlay.style.fontWeight = 'bold';
+            flowerOverlay.style.animation = 'flowerPop 0.4s ease';
+            flowerOverlay.innerHTML = '💐💐 REAL BOYFRIEND APPEARS WITH FLOWERS 💐💐<br>✨ "I love you, always here" ✨';
+            document.body.appendChild(flowerOverlay);
+            setTimeout(() => {
+                flowerOverlay.style.opacity = '0';
+                setTimeout(() => flowerOverlay.remove(), 800);
+            }, 2800);
+            // also add a small message in chat from the boyfriend persona (optional)
+            addMessage('assistant', "It's me! Your real boyfriend just teleported with a bouquet 🌹😭 I love you more than all the flowers in the world! 💕", true);
+            // reset bonusDisplay after 5 sec to default
+            setTimeout(() => {
+                bonusDisplay.innerHTML = '🌷 click for a magic moment';
+                bonusDisplay.classList.remove('flower-burst');
+                bonusActive = false;
+            }, 5000);
+        }, 1800);
+    });
+    
+    // initial load messages
+    loadMessagesFromStorage();
+    // if already have api key stored, show success
+    if (openaiApiKey) {
+        setTimeout(() => {
+            if(messagesHistory.length > 0 && messagesHistory[0].role === 'assistant' && !messagesHistory[0].content.includes('API key stored')) {
+                // ensure not duplicate
+            }
+        },100);
+    }
+    // small extra: when window loads, suggest key if missing
+    if (!openaiApiKey) {
+        setTimeout(() => {
+            if (messagesHistory.length && !messagesHistory.some(m => m.content.includes('API key'))) {
+                addMessage('assistant', "Psst, darling! 💌 To make me *talk like myself*, add your OpenAI API key above and click Save. I'll be your dream sweetheart! 💖", true);
+            }
+        }, 600);
+    }
+</script>
+</body>
+</html>
